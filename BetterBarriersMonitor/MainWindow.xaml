@@ -24,13 +24,24 @@
                        Margin="0,4,0,0" />
         </StackPanel>
 
-        <Button x:Name="CheckNowButton"
-                Grid.Row="1"
-                Content="Check Now"
-                HorizontalAlignment="Left"
-                Padding="18,8"
-                Margin="0,16,0,0"
-                Click="CheckNowButton_Click" />
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    Margin="0,16,0,0">
+            <Button x:Name="CheckNowButton"
+                    Content="Check Now"
+                    Padding="18,8"
+                    Click="CheckNowButton_Click" />
+            <Button x:Name="OpenWebsiteButton"
+                    Content="Open Website"
+                    Padding="18,8"
+                    Margin="10,0,0,0"
+                    Click="OpenWebsiteButton_Click" />
+            <Button x:Name="OpenDataFolderButton"
+                    Content="Open Data Folder"
+                    Padding="18,8"
+                    Margin="10,0,0,0"
+                    Click="OpenDataFolderButton_Click" />
+        </StackPanel>
 
         <ProgressBar x:Name="ProgressIndicator"
                      Grid.Row="2"

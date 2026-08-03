@@ -7,6 +7,11 @@ namespace BetterBarriersMonitor.Helpers
     /// </summary>
     public static class AppPaths
     {
+        /// <summary>
+        /// The single website this application monitors.
+        /// </summary>
+        public static readonly string MonitoredWebsiteUrl = "https://www.betterbarriers.com";
+
         public static readonly string StorageDirectory = @"C:\Meridian\Website";
 
         public static readonly string WebsiteTextFile = Path.Combine(StorageDirectory, "website.txt");

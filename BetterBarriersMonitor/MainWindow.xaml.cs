@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using BetterBarriersMonitor.Helpers;
@@ -52,6 +53,38 @@ namespace BetterBarriersMonitor
             {
                 ProgressIndicator.Visibility = Visibility.Collapsed;
                 CheckNowButton.IsEnabled = true;
+            }
+        }
+
+        private void OpenWebsiteButton_Click(object sender, RoutedEventArgs e)
+        {
+            TryOpenInShell(AppPaths.MonitoredWebsiteUrl, "open the website");
+        }
+
+        private void OpenDataFolderButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Directory.CreateDirectory(AppPaths.StorageDirectory);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                StatusText.Text = $"Unable to create the data folder: {ex.Message}";
+                return;
+            }
+
+            TryOpenInShell(AppPaths.StorageDirectory, "open the data folder");
+        }
+
+        private void TryOpenInShell(string target, string actionDescription)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                StatusText.Text = $"Unable to {actionDescription}: {ex.Message}";
             }
         }
 

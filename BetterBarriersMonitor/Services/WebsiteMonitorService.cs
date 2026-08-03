@@ -1,15 +1,16 @@
+using BetterBarriersMonitor.Helpers;
 using BetterBarriersMonitor.Models;
 
 namespace BetterBarriersMonitor.Services
 {
     /// <summary>
     /// Coordinates the monitoring process: download, extract, compare, save, and log.
-    /// A manual check and the (future) scheduled check both go through <see cref="CheckNowAsync"/>,
+    /// Every check (currently only the manual Check Now check) goes through <see cref="CheckNowAsync"/>,
     /// which serializes concurrent calls so they never interfere with each other.
     /// </summary>
     public sealed class WebsiteMonitorService : IWebsiteMonitorService
     {
-        private static readonly Uri MonitoredUrl = new("https://www.betterbarriers.com");
+        private static readonly Uri MonitoredUrl = new(AppPaths.MonitoredWebsiteUrl);
 
         private readonly IWebsiteDownloader _downloader;
         private readonly IHtmlTextExtractor _textExtractor;
