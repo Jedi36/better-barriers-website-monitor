@@ -37,6 +37,7 @@ namespace BetterBarriersMonitor
             services.AddSingleton<IHtmlTextExtractor, HtmlTextExtractor>();
             services.AddSingleton<IChangeDetector, ChangeDetector>();
             services.AddSingleton<IFileStorageService, FileStorageService>();
+            services.AddSingleton<INotificationService, NotificationService>();
             services.AddSingleton<IWebsiteMonitorService, WebsiteMonitorService>();
             services.AddTransient<MainWindow>();
         }

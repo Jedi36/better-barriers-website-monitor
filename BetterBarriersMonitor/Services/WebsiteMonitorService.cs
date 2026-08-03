@@ -4,7 +4,7 @@ using BetterBarriersMonitor.Models;
 namespace BetterBarriersMonitor.Services
 {
     /// <summary>
-    /// Coordinates the monitoring process: download, extract, compare, save, and log.
+    /// Coordinates the monitoring process: download, extract, compare, save, log, and notify.
     /// Every check (currently only the manual Check Now check) goes through <see cref="CheckNowAsync"/>,
     /// which serializes concurrent calls so they never interfere with each other.
     /// </summary>
@@ -16,18 +16,21 @@ namespace BetterBarriersMonitor.Services
         private readonly IHtmlTextExtractor _textExtractor;
         private readonly IChangeDetector _changeDetector;
         private readonly IFileStorageService _fileStorage;
+        private readonly INotificationService _notificationService;
         private readonly SemaphoreSlim _checkLock = new(1, 1);
 
         public WebsiteMonitorService(
             IWebsiteDownloader downloader,
             IHtmlTextExtractor textExtractor,
             IChangeDetector changeDetector,
-            IFileStorageService fileStorage)
+            IFileStorageService fileStorage,
+            INotificationService notificationService)
         {
             _downloader = downloader;
             _textExtractor = textExtractor;
             _changeDetector = changeDetector;
             _fileStorage = fileStorage;
+            _notificationService = notificationService;
         }
 
         public async Task<MonitorCheckResult> CheckNowAsync(CancellationToken cancellationToken = default)
@@ -70,7 +73,9 @@ namespace BetterBarriersMonitor.Services
                         : $"Check completed. No changes detected. {currentText.Length} characters.",
                     cancellationToken).ConfigureAwait(false);
 
-                return MonitorCheckResult.Successful(timestamp, changeResult.HasChanges, changeResult.Summary, currentText.Length);
+                var successResult = MonitorCheckResult.Successful(timestamp, changeResult.HasChanges, changeResult.Summary, currentText.Length);
+                _notificationService.ShowCheckResultNotification(successResult);
+                return successResult;
             }
             catch (OperationCanceledException)
             {
@@ -84,7 +89,9 @@ namespace BetterBarriersMonitor.Services
 
                 await TryLogFailureAsync(message, cancellationToken).ConfigureAwait(false);
 
-                return MonitorCheckResult.Failed(timestamp, message);
+                var failureResult = MonitorCheckResult.Failed(timestamp, message);
+                _notificationService.ShowCheckResultNotification(failureResult);
+                return failureResult;
             }
         }
 
