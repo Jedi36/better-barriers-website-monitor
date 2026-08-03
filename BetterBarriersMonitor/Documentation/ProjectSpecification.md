@@ -1,8 +1,8 @@
-﻿# Better Barriers Website Monitor
+# Better Barriers Website Monitor
 
 ## Project Goal
 
-Create a Windows desktop application that monitors the Better Barriers homepage once per day.
+Create a portable, on-demand Windows desktop application that monitors the Better Barriers homepage.
 
 The application will download the homepage, extract the visible text, compare it with the previously stored version, and notify the user when changes are detected.
 
@@ -20,11 +20,13 @@ https://www.betterbarriers.com
 
 ---
 
-## Schedule
+## Execution Model
 
-- Automatically check once every day.
-- Allow the user to manually check at any time.
-- Manual checks must not interfere with the daily schedule.
+Version 1 is a portable, on-demand application, not a background service.
+
+- The application only runs while its EXE is open. It does not start automatically with Windows.
+- The application does not minimize to the system tray. Closing the main window fully exits the application.
+- All checks are manual: the user clicks Check Now to run a check. There is no automatic or scheduled checking in Version 1.
 
 ---
 
@@ -88,6 +90,8 @@ Main window contains:
 - Last change detected
 - Exit button
 
+Closing the main window fully exits the application; there is no system tray icon or background presence.
+
 Version 1 should remain clean and simple.
 
 ---
@@ -100,7 +104,7 @@ Handles only the user interface.
 
 WebsiteMonitorService
 
-Coordinates the monitoring process.
+Coordinates the monitoring process for each on-demand check.
 
 WebsiteDownloader
 
@@ -158,9 +162,6 @@ Milestone 6
 Notifications.
 
 Milestone 7
-Daily scheduling.
-
-Milestone 8
 Testing and release.
 
 ---
@@ -170,6 +171,8 @@ Testing and release.
 Version 1 is complete when:
 
 - The application builds successfully.
+- The application runs only when the user launches the EXE, with no scheduled or background execution.
+- Closing the main window fully exits the application.
 - The homepage downloads successfully.
 - Visible text is extracted.
 - Changes are detected correctly.
@@ -177,5 +180,16 @@ Version 1 is complete when:
 - changes.txt is written when appropriate.
 - history.log records activity.
 - Desktop notifications work.
-- Daily monitoring works.
 - The application can be published as a standalone Windows executable.
+
+---
+
+## Future Enhancements
+
+The following are explicitly out of scope for Version 1 and may be considered for later versions:
+
+- Daily / scheduled automatic monitoring.
+- Starting the application automatically with Windows.
+- System tray behavior (minimize to tray, background operation).
+- Monitoring multiple websites.
+- AI-generated summaries of detected changes.

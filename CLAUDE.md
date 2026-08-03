@@ -23,12 +23,20 @@ To publish as a standalone Windows executable (required for the Definition of Do
 dotnet publish BetterBarriersMonitor/BetterBarriersMonitor.csproj -c Release -r win-x64 --self-contained true
 ```
 
+## Execution Model
+
+Version 1 is a portable, on-demand application, not a background service:
+
+- It only runs while its EXE is open; it does not start automatically with Windows.
+- It does not minimize to the system tray. Closing the main window fully exits the application.
+- All checks are manual, triggered by the Check Now button. There is no daily/scheduled automatic checking in Version 1. Daily scheduling, start-with-Windows, and system tray behavior are explicit Future Enhancements — do not implement them under the v1 scope.
+
 ## Architecture
 
-The application monitors a single fixed URL (`https://www.betterbarriers.com`) once per day, diffs the visible text against the last successful download, and notifies the user of changes. `ProjectSpecification.md` mandates this exact class breakdown (one responsibility per class):
+The application monitors a single fixed URL (`https://www.betterbarriers.com`) on demand, when the user clicks Check Now, diffs the visible text against the last successful download, and notifies the user of changes. `ProjectSpecification.md` mandates this exact class breakdown (one responsibility per class):
 
 - **MainWindow** — UI only (Check Now button, status, last successful check, last change detected, Exit button). No monitoring logic belongs here.
-- **WebsiteMonitorService** — coordinates the monitoring process (download → extract → compare → save → notify). Manual "Check Now" invocations and the daily scheduled check both go through this service and must not interfere with each other.
+- **WebsiteMonitorService** — coordinates the monitoring process (download → extract → compare → save → notify) for each on-demand check triggered by Check Now.
 - **WebsiteDownloader** — downloads the raw homepage.
 - **HtmlTextExtractor** — extracts visible text only, stripping HTML tags, `<script>`, `<style>`, and hidden elements.
 - **ChangeDetector** — compares current vs. previous visible text.
